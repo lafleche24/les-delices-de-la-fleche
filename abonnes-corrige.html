@@ -117,6 +117,45 @@
     }
   }
 
+  // Une seule fonction de paiement est utilisée par le bouton et par la fin d'inscription.
+  let checkoutInProgress = false;
+  async function startCheckout() {
+    if (checkoutInProgress) return;
+    const { data: { session } } = await supabase.auth.getSession();
+    if (!session) { status('Connectez-vous pour continuer vers le paiement sécurisé.'); return; }
+    checkoutInProgress = true;
+    $('ldf-checkout').disabled = true;
+    status('Compte prêt. Préparation de la page de paiement Stripe…');
+    try {
+      const response = await fetch(CHECKOUT_FUNCTION, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': 'Bearer ' + session.access_token,
+          'apikey': SUPABASE_PUBLISHABLE_KEY
+        },
+        body: JSON.stringify({})
+      });
+      const result = await response.json().catch(() => ({}));
+      if (!response.ok || !result.url) throw new Error(result.error || result.message || 'Stripe n’a pas pu préparer le paiement. Réessayez.');
+      // Ne pas effacer l'indicateur avant d'avoir obtenu une URL Stripe.
+      sessionStorage.removeItem('ldf_pending_checkout');
+      const cleanUrl = new URL(location.href);
+      cleanUrl.searchParams.delete('reprendre-paiement');
+      history.replaceState({}, '', cleanUrl.pathname + cleanUrl.search + cleanUrl.hash);
+      location.assign(result.url);
+    } catch (err) {
+      checkoutInProgress = false;
+      $('ldf-checkout').disabled = false;
+      status('Le compte est créé, mais la page Stripe n’a pas pu être ouverte : ' + safeError(err));
+      subscriptionStatus('Vous pouvez réessayer avec le bouton « S’abonner ». Aucun paiement n’a été lancé.');
+    }
+  }
+
+  function checkoutIsPending() {
+    return new URLSearchParams(location.search).get('reprendre-paiement') === '1' || sessionStorage.getItem('ldf_pending_checkout') === '1';
+  }
+
   $('ldf-auth-form').addEventListener('submit', async (event) => {
     event.preventDefault();
     const email = $('ldf-email').value.trim(); const password = $('ldf-password').value;
@@ -124,29 +163,44 @@
     const { error } = await supabase.auth.signInWithPassword({ email, password });
     if (error) { status(safeError(error)); return; }
     await refresh();
+    if (checkoutIsPending()) await startCheckout();
   });
+
   $('ldf-signup').addEventListener('click', async () => {
     const email = $('ldf-email').value.trim(); const password = $('ldf-password').value;
     if (!email || password.length < 8) { status('Saisissez une adresse e-mail et un mot de passe de 8 caractères minimum.'); return; }
     status('Création du compte…');
-    const { data, error } = await supabase.auth.signUp({ email, password, options: { emailRedirectTo: location.origin + location.pathname } });
-    if (error) { status(safeError(error)); return; }
-    if (!data.session) status('Compte créé. Consultez votre boîte e-mail pour confirmer votre adresse, puis connectez-vous.');
-    else await refresh();
+    // Le drapeau survit à la confirmation d'adresse et au retour sur cette page.
+    sessionStorage.setItem('ldf_pending_checkout', '1');
+    const confirmationUrl = new URL(location.href);
+    confirmationUrl.searchParams.set('reprendre-paiement', '1');
+    const { data, error } = await supabase.auth.signUp({
+      email,
+      password,
+      options: { emailRedirectTo: confirmationUrl.toString() }
+    });
+    if (error) {
+      sessionStorage.removeItem('ldf_pending_checkout');
+      status(safeError(error));
+      return;
+    }
+    if (data.session) {
+      status('Compte créé. Redirection vers Stripe…');
+      await startCheckout();
+    } else {
+      status('Compte créé. Confirmez votre adresse avec le lien reçu par e-mail. À votre retour sur cette page, la redirection vers Stripe reprendra automatiquement.');
+      subscriptionStatus('Votre carte bancaire sera demandée sur la page sécurisée Stripe pour activer les 7 jours d’essai gratuit.');
+    }
   });
+
   $('ldf-logout').addEventListener('click', async () => { const { error } = await supabase.auth.signOut(); if (error) status(safeError(error)); else await refresh(); });
-  $('ldf-checkout').addEventListener('click', async () => {
-    const { data: { session } } = await supabase.auth.getSession();
-    if (!session) { status('Connectez-vous avant de vous abonner.'); return; }
-    $('ldf-checkout').disabled = true; status('Préparation du paiement sécurisé…');
-    try {
-      const response = await fetch(CHECKOUT_FUNCTION, { method: 'POST', headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + session.access_token, 'apikey': SUPABASE_PUBLISHABLE_KEY }, body: JSON.stringify({}) });
-      const result = await response.json().catch(() => ({}));
-      if (!response.ok || !result.url) throw new Error(result.error || result.message || 'Le paiement n’a pas pu être préparé.');
-      location.href = result.url;
-    } catch (err) { status(safeError(err)); $('ldf-checkout').disabled = false; }
+  $('ldf-checkout').addEventListener('click', startCheckout);
+  supabase.auth.onAuthStateChange((event) => {
+    setTimeout(async () => {
+      await refresh();
+      if (event === 'SIGNED_IN' && checkoutIsPending()) await startCheckout();
+    }, 0);
   });
-  supabase.auth.onAuthStateChange(() => { setTimeout(refresh, 0); });
 
   // Après le retour de Stripe, le webhook peut mettre quelques secondes
   // à enregistrer l'abonnement. On vérifie à nouveau sans jamais accorder
@@ -171,7 +225,9 @@
       subscriptionStatus('Le paiement est revenu correctement, mais la confirmation Stripe prend plus de temps que prévu. Actualisez cette page dans quelques instants ; vos recettes seront débloquées dès que la confirmation sera enregistrée.');
     })().catch((err) => status(safeError(err)));
   } else {
-    refresh().catch((err) => status(safeError(err)));
+    refresh().then(() => {
+      if (checkoutIsPending()) return startCheckout();
+    }).catch((err) => status(safeError(err)));
   }
 })();
 </script>
