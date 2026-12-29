@@ -1,0 +1,286 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Cinq desserts maison gourmands, avec des ingrédients faciles à trouver et des budgets maîtrisés.">
+<title>Nos desserts — Les Délices de la Flèche</title>
+<style>
+:root{--teal:#087f78;--teal-dark:#075d59;--gold:#c99b3c;--cream:#fffaf0;--ink:#24302f;--muted:#66716f}
+*{box-sizing:border-box}body{margin:0;background:#f7f5ef;color:var(--ink);font-family:Georgia,'Times New Roman',serif;line-height:1.55}
+header{background:linear-gradient(120deg,#075d59,#0b8d83);color:#fff;padding:22px 18px 26px;border-bottom:5px solid var(--gold)}
+.header-inner,main,footer{max-width:1080px;margin:auto}
+.brand{font-size:clamp(25px,4vw,36px);font-weight:bold;letter-spacing:.2px}
+.tagline{color:#f7e7bd;margin:5px 0 0;font-size:15px}
+nav{display:flex;flex-wrap:wrap;gap:9px;margin-top:18px}
+nav a{color:#fff;text-decoration:none;padding:8px 12px;border:1px solid rgba(255,255,255,.35);border-radius:22px;font:600 14px Arial,sans-serif}
+nav a:hover,nav a[aria-current=page]{background:#fff;color:var(--teal-dark)}
+main{padding:26px 16px 48px}
+.hero{background:var(--cream);border:1px solid #eadbb8;border-left:6px solid var(--gold);border-radius:15px;padding:22px;margin-bottom:20px}
+h1{color:var(--teal-dark);font-size:clamp(28px,4vw,38px);margin:0 0 7px}
+.hero p{margin:0;color:#58615f}
+.panel{background:#fff;border:1px solid #e8e1d3;border-radius:14px;padding:20px;margin:18px 0;box-shadow:0 5px 18px rgba(32,55,50,.05)}
+.panel h2{color:var(--teal-dark);margin:0 0 12px}
+form{display:grid;gap:10px;max-width:480px}
+label{font:600 14px Arial,sans-serif}
+input{width:100%;padding:12px;border:1px solid #c9c4b8;border-radius:8px;font-size:16px}
+.actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:5px}
+button,.button{border:0;border-radius:24px;padding:11px 17px;background:var(--teal);color:white;font-weight:bold;text-decoration:none;cursor:pointer;font:600 14px Arial,sans-serif}
+button.gold,.button.gold{background:var(--gold);color:#2c271b}
+button:hover,.button:hover{filter:brightness(.94)}
+.status{padding:10px 12px;background:#f5f8f6;border-radius:8px;color:#41504c;margin:12px 0}
+#recipes{display:grid;gap:16px}
+.recipe{background:#fff;border:1px solid #e7dfd0;border-radius:14px;overflow:hidden}
+.recipe-head{background:linear-gradient(100deg,#eaf5f1,#fff8e9);padding:17px 19px;border-bottom:1px solid #eadfca}
+.recipe-head h2{margin:0;color:var(--teal-dark);font-size:23px}
+.meta{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.meta span{background:#fff;border:1px solid #e8d8ae;color:#685323;border-radius:20px;padding:4px 10px;font:600 12px Arial,sans-serif}
+.recipe-photo{display:block;width:100%;max-height:360px;aspect-ratio:16/9;object-fit:cover;background:#f2eee5}.photo-credit{display:block;padding:5px 16px 0;color:#7a7569;font:11px Arial,sans-serif;text-align:right}.photo-credit a{color:#087f78}.recipe-body{padding:18px 20px}
+.recipe-body h3{color:var(--teal);font-size:18px;margin:14px 0 6px}
+.recipe-body ul,.recipe-body ol{padding-left:22px;margin:5px 0}
+.recipe-body li{margin:5px 0}
+.tip{margin-top:16px;padding:13px 15px;background:#fff8e8;border-left:4px solid var(--gold);border-radius:8px}
+.empty{padding:20px;border:1px dashed #c9b77f;border-radius:12px;background:#fffdf7}
+footer{text-align:center;color:#66716f;padding:22px 16px 35px;font:13px Arial,sans-serif}
+.small{font-size:13px;color:var(--muted)}
+@media(max-width:600px){main{padding:18px 12px 35px}.panel{padding:16px}.recipe-body{padding:15px}.recipe-head h2{font-size:20px}}
+</style>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</head>
+<body>
+<header><div class="header-inner">
+  <div class="brand">Les Délices de la Flèche</div>
+  <p class="tagline">Cuisine généreuse • Petits budgets • Plaisir de partager</p>
+  <nav aria-label="Navigation principale"><a href="index.html">Accueil</a>
+<a href="nouveautes.html">Nouveautés</a>
+<a href="salades.html">Salades</a>
+<a href="desserts.html" aria-current=page>Desserts</a>
+<a href="abonnes-corrige.html#espace-compte">Espace abonnés</a></nav>
+</div></header>
+<main>
+  <section class="hero">
+    <h1>Nos desserts</h1>
+    <p>Cinq desserts maison gourmands, avec des ingrédients faciles à trouver et des budgets maîtrisés.</p>
+    <p class="small" style="margin-top:10px">Collection réservée aux membres Premium — détails accessibles après connexion et vérification de l’abonnement.</p>
+  </section>
+
+  <section class="panel" id="account">
+    <h2>Mon accès Premium</h2>
+    <p id="auth-status" class="status" role="status" aria-live="polite">Connexion au service…</p>
+    <form id="auth-form">
+      <label for="email">Adresse e-mail</label>
+      <input id="email" type="email" autocomplete="email" required>
+      <label for="password">Mot de passe</label>
+      <input id="password" type="password" autocomplete="current-password" minlength="8" required>
+      <div class="actions">
+        <button type="submit">Se connecter</button>
+        <button type="button" class="gold" id="signup">Créer mon compte</button>
+      </div>
+    </form>
+    <div class="actions">
+      <button type="button" class="gold" id="logout" hidden>Se déconnecter</button>
+      <a class="button" href="abonnes-corrige.html#espace-compte" id="subscribe" hidden>Voir mon abonnement / m’abonner</a>
+    </div>
+    <p id="subscription-status" class="small"></p>
+  </section>
+
+  <section id="collection" hidden>
+    <div class="panel">
+      <h2 id="collection-title">Nos desserts</h2>
+      <p id="collection-intro">Cinq desserts maison gourmands, avec des ingrédients faciles à trouver et des budgets maîtrisés.</p>
+    </div>
+    <div id="recipes" aria-live="polite"></div>
+  </section>
+  <div id="locked-message" class="empty" hidden>
+    <strong>Cette collection est réservée aux abonnés Premium.</strong>
+    <p>Connectez-vous avec le compte utilisé lors de votre abonnement. Si vous n’êtes pas encore abonné, retrouvez les informations dans votre espace abonnés.</p>
+    <a class="button" href="abonnes-corrige.html#espace-compte">Accéder à mon espace abonnés</a>
+  </div>
+</main>
+<footer>Les Délices de la Flèche — Les saveurs du monde, le plaisir de bien manger sans se ruiner.</footer>
+
+<script>
+(() => {
+  'use strict';
+  const SUPABASE_URL = 'https://wopbinkqiijjaogjlqvo.supabase.co';
+  const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_jNbCjDEmw95fEdRTuscL1A_1XTdLLN5';
+  const PAGE_SLUG = 'desserts';
+  const supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
+  const $ = (id) => document.getElementById(id);
+  const setStatus = (message) => { $('auth-status').textContent = message; };
+  const setSubStatus = (message) => { $('subscription-status').textContent = message; };
+
+  function element(tag, text, className) {
+    const node = document.createElement(tag);
+    if (text !== undefined && text !== null) node.textContent = text;
+    if (className) node.className = className;
+    return node;
+  }
+
+  const RECIPE_PHOTOS = {"Mousse au chocolat": {"url": "https://moncoachgourmand.com/_next/image?q=75&url=https%3A%2F%2Fstatic.moncoachgourmand.com%2Frecipes%2Fmousse-chocolat-noir-70-etape-4.webp&w=1920", "source": "https://moncoachgourmand.com/recettes/mousse-chocolat-noir-70"}, "Tarte aux poires": {"url": "https://images.squarespace-cdn.com/content/v1/6109e64cfe878a0cad199515/fcc5901d-1c2f-4425-bc09-e9d76fda6e74/Book%2BPhotos-63.jpg?format=2500w", "source": "https://www.thefrenchcookingacademy.com/french-dessert-essentials"}, "Fraisier façon verrine": {"url": "https://assets.afcdn.com/story/20240909/2266628_w6240h4680c1cx3120cy2080cxt0cyt0cxb6240cyb4160.jpg", "source": "https://www.marmiton.org/astuces/ces-verrines-facon-fraisier-faciles-et-gourmandes-sont-ideales-pour-profiter-des-dernieres-fraises-de-la-saison-s4094300.html"}, "Fondant au chocolat": {"url": "https://www.rezepteleckere.com/_next/image?q=75&url=%2Fimages%2Fherz-schokoladen-fondant-valentinstag.jpg&w=3840", "source": "https://www.rezepteleckere.com/recipes/herz-schokoladen-fondant-valentinstag"}, "Cake aux fruits secs": {"url": "https://www.beausbakehouse.co.uk/cdn/shop/files/Beau_sFamilyFruitCake.jpg?v=1695820046", "source": "https://www.beausbakehouse.co.uk/products/beau-s-family-fruit-cake"}};
+
+  function renderRecipes(page) {
+    $('recipes').replaceChildren();
+    $('collection-title').textContent = page.title || 'Nos desserts';
+    $('collection-intro').textContent = page.content?.intro || 'Cinq desserts maison gourmands, avec des ingrédients faciles à trouver et des budgets maîtrisés.';
+    const recipes = Array.isArray(page.content?.recipes) ? page.content.recipes : [];
+    recipes.forEach((recipe, index) => {
+      const article = element('article', null, 'recipe');
+      const head = element('div', null, 'recipe-head');
+      head.appendChild(element('h2', recipe.title || `Recette ${index + 1}`));
+      const meta = element('div', null, 'meta');
+      if (recipe.time) meta.appendChild(element('span', '⏱ ' + recipe.time));
+      if (recipe.cost) meta.appendChild(element('span', 'Budget : ' + recipe.cost));
+      meta.appendChild(element('span', 'Pour 4 personnes'));
+      head.appendChild(meta);
+      article.appendChild(head);
+      const photoInfo = RECIPE_PHOTOS[recipe.title];
+      if (photoInfo) {
+        const photo = document.createElement('img');
+        photo.className = 'recipe-photo';
+        photo.src = photoInfo.url;
+        photo.alt = 'Photo du plat : ' + (recipe.title || 'recette');
+        photo.loading = 'lazy';
+        photo.decoding = 'async';
+        article.appendChild(photo);
+        const credit = element('div', null, 'photo-credit');
+        const creditLink = document.createElement('a');
+        creditLink.href = photoInfo.source;
+        creditLink.target = '_blank';
+        creditLink.rel = 'noopener noreferrer';
+        creditLink.textContent = 'Source de la photo';
+        credit.appendChild(creditLink);
+        article.appendChild(credit);
+      }
+
+      const body = element('div', null, 'recipe-body');
+      if (recipe.description) body.appendChild(element('p', recipe.description));
+
+      if (Array.isArray(recipe.ingredients) && recipe.ingredients.length) {
+        body.appendChild(element('h3', 'Ingrédients'));
+        const ul = document.createElement('ul');
+        recipe.ingredients.forEach(item => ul.appendChild(element('li', item)));
+        body.appendChild(ul);
+      }
+      if (Array.isArray(recipe.steps) && recipe.steps.length) {
+        body.appendChild(element('h3', 'Préparation détaillée'));
+        const ol = document.createElement('ol');
+        recipe.steps.forEach(step => ol.appendChild(element('li', step)));
+        body.appendChild(ol);
+      }
+      if (recipe.anti_waste_tip) {
+        const tip = element('div', null, 'tip');
+        tip.appendChild(element('strong', 'Astuce anti-gaspillage : '));
+        tip.appendChild(document.createTextNode(recipe.anti_waste_tip));
+        body.appendChild(tip);
+      }
+      article.appendChild(body);
+      $('recipes').appendChild(article);
+    });
+    $('collection').hidden = false;
+  }
+
+  async function refresh() {
+    $('collection').hidden = true;
+    $('locked-message').hidden = true;
+    const { data: { session } } = await supabase.auth.getSession();
+    if (!session) {
+      setStatus('Vous n’êtes pas connecté. Connectez-vous ou créez votre compte.');
+      $('auth-form').hidden = false;
+      $('logout').hidden = true;
+      $('subscribe').hidden = false;
+      setSubStatus('L’accès aux recettes complètes nécessite un abonnement Premium actif.');
+      return;
+    }
+
+    setStatus('Connecté : ' + (session.user.email || 'compte membre'));
+    $('auth-form').hidden = true;
+    $('logout').hidden = false;
+    $('subscribe').hidden = false;
+
+    const { data: sub, error: subError } = await supabase
+      .from('subscriptions')
+      .select('status,current_period_end')
+      .eq('user_id', session.user.id)
+      .maybeSingle();
+
+    if (subError) {
+      setSubStatus('Impossible de vérifier le statut de votre abonnement pour le moment.');
+      console.error(subError);
+      return;
+    }
+    const valid = sub && ['active','trialing'].includes(sub.status)
+      && (!sub.current_period_end || new Date(sub.current_period_end) > new Date());
+
+    if (!valid) {
+      setSubStatus('Aucun abonnement Premium actif détecté. Vos recettes restent verrouillées.');
+      $('locked-message').hidden = false;
+      return;
+    }
+
+    setSubStatus('Abonnement vérifié. Chargement sécurisé de votre collection…');
+    const { data: page, error } = await supabase
+      .from('premium_pages')
+      .select('slug,title,content')
+      .eq('slug', PAGE_SLUG)
+      .eq('published', true)
+      .maybeSingle();
+
+    if (error || !page) {
+      setSubStatus('La collection ne peut pas être chargée. Vérifiez votre accès ou réessayez dans quelques instants.');
+      console.error(error);
+      return;
+    }
+    setSubStatus('Accès Premium confirmé. Bonne dégustation !');
+    $('subscribe').hidden = true;
+    renderRecipes(page);
+  }
+
+  $('auth-form').addEventListener('submit', async (event) => {
+    event.preventDefault();
+    setStatus('Connexion en cours…');
+    const { error } = await supabase.auth.signInWithPassword({
+      email: $('email').value.trim(),
+      password: $('password').value
+    });
+    if (error) { setStatus(error.message || 'Connexion impossible.'); return; }
+    await refresh();
+  });
+
+  $('signup').addEventListener('click', async () => {
+    const email = $('email').value.trim();
+    const password = $('password').value;
+    if (!email || password.length < 8) {
+      setStatus('Saisissez une adresse e-mail et un mot de passe de 8 caractères minimum.');
+      return;
+    }
+    setStatus('Création du compte…');
+    const { data, error } = await supabase.auth.signUp({
+      email, password,
+      options: { emailRedirectTo: location.origin + location.pathname }
+    });
+    if (error) { setStatus(error.message || 'Création du compte impossible.'); return; }
+    if (!data.session) {
+      setStatus('Compte créé. Consultez votre boîte e-mail pour confirmer votre adresse, puis revenez vous connecter.');
+    } else {
+      await refresh();
+    }
+  });
+
+  $('logout').addEventListener('click', async () => {
+    const { error } = await supabase.auth.signOut();
+    if (error) setStatus(error.message || 'Déconnexion impossible.');
+    await refresh();
+  });
+
+  supabase.auth.onAuthStateChange(() => {
+    setTimeout(() => refresh(), 0);
+  });
+  refresh().catch(error => {
+    setStatus('Le service est momentanément indisponible. Rechargez la page.');
+    console.error(error);
+  });
+})();
+</script>
+</body>
+</html>
